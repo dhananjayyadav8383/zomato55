@@ -3,29 +3,59 @@ const { generateToken } = require('../Midleware/AuthMilderware');
 
 const CreateUser = async (req, res) => {
     try {
-        const { mobile, password } = req.body;
+        const { name, email, mobile, password, address, city, state, pincode } = req.body;
         const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
 
-        if (!mobile || !password) {
-            return res.status(400).json({ error: 'Mobile and password are required' });
+        // Validation
+        if (!email || !mobile || !password) {
+            return res.status(400).json({ error: 'Email, mobile and password are required' });
         }
 
-        const existingUser = await User.findOne({ where: { mobile } });
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ error: 'Invalid email format' });
+        }
+
+        // Check if user already exists
+        const existingUser = await User.findOne({ 
+            where: { 
+                [require('sequelize').Op.or]: [{ mobile }, { email }]
+            } 
+        });
+        
         if (existingUser) {
-            return res.status(409).json({ error: 'User already exists' });
+            return res.status(409).json({ error: 'User with this email or mobile already exists' });
         }
 
-        const newuser = await User.create({
+        // Create new user
+        const newUser = await User.create({
+            name,
+            email,
             mobile,
-            password,
+            password, // In production, use bcrypt to hash passwords
             image: imagePath,
+            address,
+            city,
+            state,
+            pincode,
         });
 
-        const token = generateToken(newuser);
+        const token = generateToken(newUser);
 
-        res.status(201).json({ message: 'User created successfully', user: newuser, token });
+        res.status(201).json({ 
+            message: 'User created successfully', 
+            user: {
+                id: newUser.id,
+                name: newUser.name,
+                email: newUser.email,
+                mobile: newUser.mobile,
+            }, 
+            token 
+        });
     }
     catch (error) {
+        console.error('Signup error:', error);
         res.status(500).json({ error: error.message });
     }
 }
@@ -33,7 +63,9 @@ const CreateUser = async (req, res) => {
 
 const GetAllUsers = async (req, res) => {
     try {
-        const users = await User.findAll();
+        const users = await User.findAll({
+            attributes: { exclude: ['password'] }
+        });
         res.status(200).json(users);
     }
     catch (error) {
@@ -60,13 +92,13 @@ const DeleteUser = async (req, res) => {
 
 const LoginUser = async (req, res) => {
     try {
-        const { mobile, password } = req.body;
+        const { email, password } = req.body;
 
-        if (!mobile || !password) {
-            return res.status(400).json({ error: 'Mobile and password are required' });
+        if (!email || !password) {
+            return res.status(400).json({ error: 'Email and password are required' });
         }
 
-        const user = await User.findOne({ where: { mobile } });
+        const user = await User.findOne({ where: { email } });
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
@@ -75,7 +107,16 @@ const LoginUser = async (req, res) => {
         }
         else{
             const token = generateToken(user);
-            res.status(200).json({ message: 'Login successful', user, token });
+            res.status(200).json({ 
+                message: 'Login successful', 
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    mobile: user.mobile,
+                },
+                token 
+            });
         }
     }
     catch (error) {
