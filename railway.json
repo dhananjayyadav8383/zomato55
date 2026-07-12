@@ -1,0 +1,12 @@
+{
+  "$schema": "https://railway.com/schema.json",
+  "build": {
+    "buildCommand": "npm install --prefix project && npm run build --prefix project"
+  },
+  "deploy": {
+    "startCommand": "cd project && npm run server",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 5
+  }
+}
+
