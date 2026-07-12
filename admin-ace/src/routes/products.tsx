@@ -17,7 +17,7 @@ export const Route = createFileRoute("/products")({
   component: ProductsPage,
 });
 
-const API_URL = "http://localhost:8001/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8001/api";
 
 type Category = { id: number; name: string };
 type Product = {

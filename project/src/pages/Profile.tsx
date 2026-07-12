@@ -15,11 +15,13 @@ const getInitials = (name?: string) => {
 
 export default function Profile({ user, onLogout }: { user: any | null; onLogout: () => void }) {
   const storedUser = user || JSON.parse(localStorage.getItem('user') || 'null');
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001/api';
+  const BASE_URL = API_URL.replace(/\/api$/, '');
   const profile = {
     name: storedUser?.name || 'Zamato User',
     email: storedUser?.email || 'No email added',
     phone: storedUser?.mobile || 'No mobile added',
-    image: storedUser?.image ? `http://localhost:8001${storedUser.image}` : '',
+    image: storedUser?.image ? `${BASE_URL}${storedUser.image}` : '',
     addresses: [
       {
         id: 1,

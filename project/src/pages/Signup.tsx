@@ -27,7 +27,7 @@ function Signup({ onAuth }: SignupProps) {
      }
 
    try {
-     const response = await fetch('http://localhost:8001/api/users/signup', {
+     const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8001/api'}/users/signup`, {
          method: 'POST',
          body: formData,
      });
