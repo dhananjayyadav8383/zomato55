@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm install --prefix project",
   "buildCommand": "npm run build --prefix project",
-  "outputDirectory": "project/dist"
+  "outputDirectory": "project/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
